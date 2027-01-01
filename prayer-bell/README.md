@@ -5,7 +5,7 @@ It is separate from the MamaSafe app in the rest of this repository.
 
 - Friends open a private link and press the bell. Peter's phone shows "Time to pray".
 - The same notification is sent at 6 AM, 12 PM and 3 PM New Jersey time.
-- "Amen, I prayed" shows on the friend's page.
+- "Amen, I prayed" shows on the friend's page, and sends "Peter prayed" to friends who turned on notifications.
 - Peter's own link is the only one that can check off days.
 
 The two links hold the keys. **Never commit them.** They are stored as Cloudflare secrets, with the push keys.

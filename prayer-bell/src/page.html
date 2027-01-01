@@ -155,13 +155,13 @@ $('days').onclick=async e=>{const b=e.target.closest('.d');if(!b)return;
  const n=+b.dataset.n,was=!!done[n];busy++;done[n]=!was;plan();document.querySelector(`[data-n="${n}"]`).focus();
  try{await api('day','PUT',{n,done:!was})}catch{done[n]=was;plan();$('count').textContent='That day did not save. Check your connection and tap again.'}busy--};
 
-// Notifications, on Peter's phone only.
-if(OWNER){
- const btn=$('listen');$('copy').textContent="Copy my friend's link";btn.hidden=false;
+// Notifications: Peter's phone hears the bell, a friend's phone hears that Peter prayed.
+{
+ const btn=$('listen'),OFF=OWNER?'Turn on notifications on this phone':'Tell me when Peter prays';btn.hidden=false;btn.textContent=OFF;if(OWNER)$('copy').textContent="Copy my friend's link";
  const unb=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
  const can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
  let reg=null,on=false;
- const show=v=>{on=v;btn.textContent=v?'Notifications are on. Tap to turn off':'Turn on notifications on this phone'};
+ const show=v=>{on=v;btn.textContent=v?'Notifications are on. Tap to turn off':OFF};
  async function connect(){
   const key=unb(info.vapid);let sub=await reg.pushManager.getSubscription();
   const old=sub?.options?.applicationServerKey;
@@ -174,8 +174,8 @@ if(OWNER){
   try{
    if(on){const sub=await reg.pushManager.getSubscription();if(sub){await api('phone','DELETE',{endpoint:sub.endpoint});await sub.unsubscribe()}localStorage.removeItem('bell-on');show(false);say('Notifications are off on this phone.')}
    else if(!reg||!info)say('Still connecting. Try again in a moment.');
-   else if(await Notification.requestPermission()!=='granted')say('Notifications are blocked. On your iPhone open Settings, Notifications, Time to pray, and allow them.');
-   else{await connect();localStorage.setItem('bell-on','1');say('Notifications are on. Press the bell to send yourself a test.')}
+   else if(await Notification.requestPermission()!=='granted')say('Notifications are blocked. Open your phone Settings, Notifications, Time to pray, and allow them.');
+   else{await connect();localStorage.setItem('bell-on','1');say(OWNER?'Notifications are on. Press the bell to send yourself a test.':'Notifications are on. Your phone will tell you when Peter prays.')}
   }catch{say('That did not work. Check your connection and try again.')}
   btn.disabled=false};
  if(can){
@@ -186,7 +186,7 @@ if(OWNER){
    while(!info){await new Promise(r=>setTimeout(r,500));if(!info)await refresh()}
    await connect()}catch{}})()}
  // Phones only allow sound after a tap.
- addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}},{passive:true})}
+ if(OWNER)addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}},{passive:true})}
 
 plan();tick();setInterval(tick,1000);refresh();
 // Check often while a friend waits for an Amen, slowly otherwise, and never while hidden.

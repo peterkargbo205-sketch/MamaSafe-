@@ -50,8 +50,8 @@ test('a failed send is reported and does not use up the turn', () => run({}, asy
   assert.equal((await call('me', 'state')).body.phones, 0);
 }));
 
-test('only Peter can change days, Amen or phones, and friends never see his key', () => run({}, async ({ mf, call, phone }) => {
-  for (const [p, m, b] of [['day', 'PUT', { n: 1, done: true }], ['amen', 'POST', { id: 'x' }], ['phone', 'PUT', phone], ['phone', 'DELETE', {}]])
+test('only Peter can change days, Amen or phones, and friends never see his key', () => run({}, async ({ mf, call }) => {
+  for (const [p, m, b] of [['day', 'PUT', { n: 1, done: true }], ['amen', 'POST', { id: 'x' }], ['day', 'PUT', {}]])
     assert.equal((await call('p', p, m, b)).status, 403);
   await call('me', 'day', 'PUT', { n: 4, done: true });
   await call('me', 'day', 'PUT', { n: 2, done: true });
@@ -63,6 +63,29 @@ test('only Peter can change days, Amen or phones, and friends never see his key'
   assert.equal(s.body.pending, undefined);
   for (const p of ['/', '/me/', '/me/wrong-key-wrong-key-wrong-key/', '/p/' + OWNER + '/', '/p/' + OWNER + '/api/state'])
     assert.equal((await mf.dispatchFetch('https://bell.test' + p)).status, 404, p);
+}));
+
+test('Amen tells the friend, once, and friends cannot touch Peter\'s phone', () => run({}, async ({ call, phone, got, cron }) => {
+  const friendPhone = { ...phone, endpoint: 'https://fcm.googleapis.com/fcm/send/friend' };
+  await call('me', 'phone', 'PUT', phone);
+  assert.equal((await call('p', 'phone', 'PUT', friendPhone)).status, 200);
+  assert.equal((await call('p', 'phone', 'PUT', { ...phone, endpoint: 'https://evil.example/x' })).status, 400);
+  await call('p', 'phone', 'PUT', phone); await call('p', 'phone', 'DELETE', { endpoint: phone.endpoint });
+  const s = (await call('me', 'state')).body;
+  assert.equal(s.phones, 1); assert.equal(s.friendPhones, 1);
+  const wait = () => new Promise((r) => setTimeout(r, 300));
+  const r = await call('p', 'ring', 'POST');
+  assert.equal(got.length, 1);
+  await call('me', 'amen', 'POST', { id: r.body.id }); await call('me', 'amen', 'POST', { id: r.body.id }); await wait();
+  assert.equal(got.length, 2);
+  assert.deepEqual(got[1].text, { title: 'Peter prayed' });
+  assert.equal(got[1].claims.aud, 'https://fcm.googleapis.com');
+  await cron('2027-01-02T11:00:00Z');
+  await call('me', 'amen', 'POST', { id: 'clock-2-6' }); await wait();
+  assert.deepEqual(got.slice(2).map((g) => g.text.title), ['Time to pray', 'Peter prayed']);
+  const t = await call('me', 'ring', 'POST');
+  await call('me', 'amen', 'POST', { id: t.body.id }); await wait();
+  assert.equal(got.length, 5);
 }));
 
 test('a test bell is invisible to friends', () => run({}, async ({ call, phone }) => {
