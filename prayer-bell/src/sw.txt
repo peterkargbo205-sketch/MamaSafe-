@@ -1,0 +1,20 @@
+// Shows the notification when the app is closed or the phone is locked.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('push', (e) => {
+  let title = 'Time to pray';
+  try { title = e.data.json().title || title; } catch {}
+  e.waitUntil((async () => {
+    const shown = self.registration.showNotification(title, { icon: '/icon-192.png', tag: 'bell-' + Date.now() });
+    for (const c of await self.clients.matchAll({ type: 'window' })) c.postMessage('ring');
+    await shown;
+  })());
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const [open] = await self.clients.matchAll({ type: 'window' });
+    if (open) { open.postMessage('ring'); return open.focus(); }
+    return self.clients.openWindow(self.registration.scope);
+  })());
+});

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-role="__ROLE__"><head><meta charset="utf-8">
+<title>Time to pray</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f8b928" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2c0c27" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Time to pray">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-192.png">
+<style>
+@font-face{font-family:"Rethink Sans";src:url(/rethink-sans.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f8b928,#2c0c27);--ink:light-dark(#35102f,#ffe9bd);--bell:light-dark(#4a1741,#f8b928);--shade:light-dark(#35102f,#d98f12);--lit:light-dark(#7a3069,#ffd877);--on:light-dark(#fff,#2c0c27);--low:light-dark(#4a1741,#1d061a);--lowink:#ffe9bd;--hot:#e8452c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Rethink Sans",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-text-size-adjust:100%}
+h1,h2{font-weight:800;line-height:1.05;margin:0;text-wrap:balance}p{margin:0}
+button{font-family:inherit;font-size:16px;font-weight:600;line-height:1.25;min-height:48px;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;color:inherit;touch-action:manipulation}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.wrap{max-width:1000px;margin:auto;padding:28px max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{text-align:center}
+h1{font-size:clamp(34px,8vw,52px)}
+#state{margin-top:8px;font-size:17px}
+#bell{background:none;display:block;margin:10px auto 0;padding:0;width:min(74vw,330px);border-radius:40px;transform-origin:50% 8%}
+#bell svg{display:block;width:100%;height:auto}
+#bell:active{transform:scale(.97)}
+.swing{animation:sw .5s ease-in-out 6 alternate}@keyframes sw{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+#said{min-height:48px;max-width:36ch;margin:6px auto 12px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.solid{background:var(--bell);color:var(--on)}.line{background:none;box-shadow:inset 0 0 0 2px var(--ink)}
+</style>
+<main><section id="top" class="wrap">
+<h1>Ring Peter to pray</h1>
+<p id="state">30-day fast, January 1 to 30</p>
+<button id="bell" aria-label="Ring the prayer bell"><svg viewBox="0 0 300 300" aria-hidden="true">
+<path d="M150 20a20 20 0 0 1 20 20v14h-40V40a20 20 0 0 1 20-20z" fill="var(--shade)"/>
+<circle cx="150" cy="252" r="25" fill="var(--hot)"/>
+<path id="b" d="M150 46c-52 0-80 38-84 88-3 42-10 66-34 86-6 6-3 18 7 18h222c10 0 13-12 7-18-24-20-31-44-34-86-4-50-32-88-84-88z" fill="var(--bell)"/>
+<path d="M150 46c52 0 80 38 84 88 3 42 10 66 34 86 6 6 3 18-7 18h-70c20-40 18-150-41-192z" fill="var(--shade)"/>
+<path d="M112 72c-20 16-27 40-29 70" fill="none" stroke="var(--lit)" stroke-width="10" stroke-linecap="round"/>
+<text x="146" y="172" text-anchor="middle" font-family="Rethink Sans,sans-serif" font-weight="800" font-size="34" fill="var(--on)">Press me</text>
+</svg></button>
+<p id="said" role="status">Press the bell when it's time to pray.</p>
+<div class="row"><button id="listen" class="solid" hidden>Turn on notifications on this phone</button><button id="copy" class="line">Copy a text to send</button></div>
+</section>
+<style>
+#now{background:var(--low);color:var(--lowink)}
+#now .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px}
+#left{font-size:clamp(44px,12vw,72px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:6px 0}
+#now h2{font-size:28px;margin:4px 0 6px}
+.times{display:flex;gap:8px;margin-top:14px}.times span{flex:1;padding:10px 6px;text-align:center;border-radius:10px;background:#ffffff1c;font-size:14px}.times b{display:block;font-size:18px}.times .next{background:#f8b928;color:#35102f}
+</style>
+<section id="now"><div class="wrap">
+<div><p id="nextname">Next prayer</p><p id="left">--:--</p><div class="times" id="times"></div></div>
+<div><p id="daylabel">Today's reading</p><h2 id="read"></h2><p id="idea"></p><p style="margin-top:14px">Trust in the Lord with all your heart. Proverbs 3:5-6</p></div>
+</div></section>
+<style>
+#days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:4px 20px;margin-top:10px}
+#plan h2{font-size:30px}#plan h3{font-size:18px;margin:26px 0 0;grid-column:1/-1}
+.d{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;text-align:left;background:none;padding:8px 0;width:100%;border-radius:10px}
+.d i{font-style:normal;font-weight:800;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--ink)}
+.d small{display:block;font-weight:400;font-size:14px}.d.on i{background:var(--bell);color:var(--on)}.d.today i{box-shadow:0 0 0 4px var(--hot)}
+[data-role=friend] .d{cursor:default}
+</style>
+<section id="plan" class="wrap"><h2>30 days of wisdom</h2><p id="count" role="status"></p><div id="days"></div>
+<p style="margin-top:28px;max-width:62ch">Fasting from 6 AM to 3 PM. Drink water all day, and eat if you feel dizzy or weak, especially before driving. If you miss a day, start again the next morning.</p></section>
+</main>
+<style>
+#ring{position:fixed;inset:0;z-index:9;background:#e8452c;color:#fff;display:grid;place-content:center;text-align:center;padding:24px;gap:16px}
+#ring h2{font-size:clamp(48px,15vw,92px)}#ring p{max-width:32ch;margin:auto;font-size:19px}#amen{background:#fff;color:#35102f;font-size:20px;min-height:60px;padding:0 40px;justify-self:center}
+</style>
+<div id="ring" role="alertdialog" aria-modal="true" aria-labelledby="rt" hidden><h2 id="rt">Time to pray</h2><p id="who"></p><p>Lord, direct my path today. Give me wisdom, and keep my heart close to You.</p><button id="amen">Amen, I prayed</button></div>
+<script>{
+const $=i=>document.getElementById(i),TZ='America/New_York',OWNER=document.documentElement.dataset.role==='owner';
+const P=[['1','1:7','Wisdom begins with honoring God'],['2','2:6','The Lord gives wisdom'],['3','3:5-6','Trust Him with all your heart'],['4','4:23','Guard your heart'],['5','5:21','God sees every path'],['6','6:6','Learn from the ant'],['7','7:2-3','Keep His words close'],['8','8:17','Seek Him and find Him'],['9','9:10','Knowing God is understanding'],['10','10:9','Walk with integrity'],['11','11:2','Humility brings wisdom'],['12','12:18','Wise words heal'],['13','13:20','Walk with the wise'],['14','14:29','Be slow to anger'],['15','15:1','A gentle answer calms'],['16','16:3','Commit your work to the Lord'],['17','17:9','Forgive and let it go'],['18','18:13','Listen before you answer'],['19','19:21','The Lord\'s purpose stands'],['20','20:7','Integrity blesses your children'],['21','21:5','Steady plans pay off'],['22','22:1','A good name beats riches'],['23','23:18','There is a future and a hope'],['24','24:16','Fall seven times, get up again'],['25','25:28','Self-control is your wall'],['26','26:20','No gossip, no fire'],['27','27:17','Iron sharpens iron'],['28','28:13','Confess and find mercy'],['29','29:25','Trust God, don\'t fear people'],['30-31','30:5','Every word of God is true']];
+const W={1:'Closer to God',8:'Focused mind, clean heart',15:'Growing and changing',22:'Wisdom for the future'};
+const T=[[6,'6 AM','Morning prayer'],[12,'12 PM','Midday prayer'],[15,'3 PM','Break the fast']];
+const clock=()=>{const o={};for(const p of new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date()))o[p.type]=+p.value;return o};
+const dayOf=c=>c.year===2027&&c.month===1&&c.day<=30?c.day:c.year<2027?0:31;
+const at=ms=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+let done={},ac=null,timer=null,shown=-1,info=null,pending=null,told='',busy=0;
+
+// The address of this page holds the key, so every call below carries it.
+async function api(path,method='GET',body){
+ const r=await fetch('api/'+path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(40000)});
+ const d=await r.json().catch(()=>({}));if(!r.ok&&!d.why)throw Error(d.error||r.status);return d}
+
+const hint=()=>OWNER?"Tap a day when it's done.":"Peter's days will show here.";
+function plan(){const t=dayOf(clock());$('days').innerHTML=P.map((p,i)=>{const n=i+1;return(W[n]?`<h3>${W[n]}</h3>`:'')+`<button class="d${done[n]?' on':''}${n===t?' today':''}" data-n="${n}" aria-pressed="${!!done[n]}"><i>${n}</i><span>Proverbs ${p[0]}<small>${p[2]} (${p[1]})</small></span></button>`}).join('');const k=Object.values(done).filter(Boolean).length;$('count').textContent=k?`${k} of 30 days done.`:hint()}
+function tick(){const c=clock(),d=dayOf(c),s=c.hour*3600+c.minute*60+c.second;
+ let i=T.findIndex(t=>t[0]*3600>s),wait=i<0?(30*3600-s):T[i][0]*3600-s;if(i<0)i=0;
+ const h=Math.floor(wait/3600),m=Math.floor(wait%3600/60),z=wait%60;$('left').textContent=(h?h+':':'')+String(m).padStart(2,'0')+':'+String(z).padStart(2,'0');
+ $('nextname').textContent='Next: '+T[i][2]+' at '+T[i][1]+' New Jersey time';
+ $('times').innerHTML=T.map((t,j)=>`<span class="${j===i?'next':''}"><b>${t[1]}</b>${t[2]}</span>`).join('');
+ if(d!==shown){shown=d;const x=P[Math.min(Math.max(d,1),30)-1];$('read').textContent='Proverbs '+x[0];$('idea').textContent=x[2]+'. Verse '+x[1]+'.';$('daylabel').textContent=d<1?'Starts January 1 with':d>30?'The fast is complete. Last reading':'Day '+d+' of 30';plan()}
+ $('state').textContent=d<1?'The fast starts January 1':d>30?'30 days complete':c.hour>=6&&c.hour<15?`Day ${d} of 30, fasting until 3 PM`:`Day ${d} of 30, fasting 6 AM to 3 PM`}
+function ding(){if(!ac)return;ac.resume();const t=ac.currentTime;[[523,1,2.2],[1046,.5,1.6],[1570,.3,1],[2093,.2,.7]].forEach(([f,v,l])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*.45,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+l)})}
+function swing(){const b=$('bell');b.classList.remove('swing');void b.offsetWidth;b.classList.add('swing')}
+const say=t=>$('said').textContent=t;
+
+function ring(p){
+ if(pending?.id===p.id)return;pending=p;clearInterval(timer);
+ $('who').textContent=p.kind==='clock'?T.find(t=>t[0]===p.hour)[2]:p.kind==='test'?'This is your own test. It works.':'Somebody is calling you to pray.';
+ document.querySelector('main').inert=true;$('ring').hidden=false;$('amen').focus();
+ if(Date.now()-p.at>120000)return;
+ let n=0;ding();try{navigator.vibrate?.([400,200,400])}catch{}timer=setInterval(()=>{if(++n>45)return clearInterval(timer);ding();try{navigator.vibrate?.(400)}catch{}},1500)}
+function hush(){clearInterval(timer);pending=null;$('ring').hidden=true;document.querySelector('main').inert=false}
+
+function friendNews(s,quiet){
+ const l=s.last,recent=t=>t&&Date.now()-t<12*3600e3;
+ const key=l?.id+'|'+l?.answered+'|'+s.amen;if(key===told)return;told=key;if(quiet)return;
+ if(l&&recent(l.at)&&!l.answered)say('Sent to his phone at '+at(l.at)+'. Waiting for his Amen.');
+ else if(l&&recent(l.answered)&&l.answered===s.amen)say('He answered at '+at(l.answered)+'. Amen.');
+ else if(recent(s.amen))say('Peter prayed at '+at(s.amen)+'. Press the bell to call him again.')}
+
+// "busy" keeps an older answer from undoing a tap that is still being saved.
+let wave=0;
+async function refresh(quiet){
+ if(busy)return;const w=++wave;let s;try{s=await api('state')}catch{return}
+ if(busy||w!==wave)return;info=s;
+ const next={};s.days.forEach(n=>next[n]=true);
+ if(JSON.stringify(next)!==JSON.stringify(done)){const f=document.activeElement?.dataset?.n;done=next;plan();if(f)document.querySelector(`[data-n="${f}"]`).focus()}
+ if(!OWNER)return friendNews(s,quiet===true);
+ if(s.pending)ring(s.pending);else if(pending)hush()}
+
+$('bell').onclick=async()=>{
+ swing();busy++;say(OWNER?'Sending a test to your phone...':'Ringing...');
+ try{const r=await api('ring','POST');
+  if(r.ok){if(OWNER)say('Test sent. Your phone should show "Time to pray".');else say('Sent to his phone at '+at(r.at)+'. Waiting for his Amen.')}
+  else if(r.why==='wait'){const m=Math.ceil(r.retryMs/60000);say(r.retryMs<60000?'The bell already rang. Try again in '+Math.ceil(r.retryMs/1000)+' seconds.':'The bell already rang. Try again in '+m+(m===1?' minute.':' minutes.'))}
+  else if(r.why==='limit')say('The bell has rung enough for today. Try again tomorrow, or send the text.');
+  else if(r.why==='nophone')say(OWNER?'Turn on notifications first, then press the bell.':'The bell is not connected to his phone right now. Copy the text and send it.');
+  else say('It could not reach his phone. Try again, or copy the text and send it.')}
+ catch{say('It could not ring. Check your connection and try again, or send the text.')}
+ busy--;refresh(true)};
+
+$('amen').onclick=async()=>{
+ const p=pending,b=$('amen');if(!p)return;clearInterval(timer);b.disabled=true;b.textContent='Sending...';busy++;let ok=false;
+ try{await api('amen','POST',{id:p.id});ok=true}catch{$('who').textContent='Your Amen did not send. Check your connection and tap again.'}
+ b.disabled=false;b.textContent='Amen, I prayed';busy--;if(ok){hush();say('Amen.');refresh()}};
+
+$('copy').onclick=async()=>{
+ if(OWNER&&!info?.friendLink)return say('Still connecting. Try again in a moment.');
+ const t=OWNER?info.friendLink:'Time to pray Peter';
+ try{await navigator.clipboard.writeText(t);say(OWNER?'Copied. Send this link to your friend.':'Copied. Paste it in your messages.')}catch{say((OWNER?'Send your friend this link: ':'Send him this: ')+t)}};
+
+$('days').onclick=async e=>{const b=e.target.closest('.d');if(!b)return;
+ if(!OWNER)return $('count').textContent='Only Peter can check off the days.';
+ const n=+b.dataset.n,was=!!done[n];busy++;done[n]=!was;plan();document.querySelector(`[data-n="${n}"]`).focus();
+ try{await api('day','PUT',{n,done:!was})}catch{done[n]=was;plan();$('count').textContent='That day did not save. Check your connection and tap again.'}busy--};
+
+// Notifications, on Peter's phone only.
+if(OWNER){
+ const btn=$('listen');$('copy').textContent="Copy my friend's link";btn.hidden=false;
+ const unb=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+ let reg=null,on=false;
+ const show=v=>{on=v;btn.textContent=v?'Notifications are on. Tap to turn off':'Turn on notifications on this phone'};
+ async function connect(){
+  const key=unb(info.vapid);let sub=await reg.pushManager.getSubscription();
+  const old=sub?.options?.applicationServerKey;
+  if(old&&String(new Uint8Array(old))!==String(key)){await sub.unsubscribe();sub=null}
+  sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  await api('phone','PUT',sub.toJSON());show(true)}
+ btn.onclick=async()=>{
+  if(!can)return say('First add this page to your Home Screen: tap Share, then Add to Home Screen. Open it from there and tap this button again.');
+  btn.disabled=true;
+  try{
+   if(on){const sub=await reg.pushManager.getSubscription();if(sub){await api('phone','DELETE',{endpoint:sub.endpoint});await sub.unsubscribe()}localStorage.removeItem('bell-on');show(false);say('Notifications are off on this phone.')}
+   else if(!reg||!info)say('Still connecting. Try again in a moment.');
+   else if(await Notification.requestPermission()!=='granted')say('Notifications are blocked. On your iPhone open Settings, Notifications, Time to pray, and allow them.');
+   else{await connect();localStorage.setItem('bell-on','1');say('Notifications are on. Press the bell to send yourself a test.')}
+  }catch{say('That did not work. Check your connection and try again.')}
+  btn.disabled=false};
+ if(can){
+  navigator.serviceWorker.addEventListener('message',refresh);
+  (async()=>{try{await navigator.serviceWorker.register('sw.js');reg=await navigator.serviceWorker.ready;await refresh();
+   // Reconnect each time the app opens, in case the phone changed its push address.
+   if(Notification.permission!=='granted'||!localStorage.getItem('bell-on'))return;
+   while(!info){await new Promise(r=>setTimeout(r,500));if(!info)await refresh()}
+   await connect()}catch{}})()}
+ // Phones only allow sound after a tap.
+ addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}},{passive:true})}
+
+plan();tick();setInterval(tick,1000);refresh();
+// Check often while a friend waits for an Amen, slowly otherwise, and never while hidden.
+let beat=0;setInterval(()=>{if(document.hidden)return;const l=info?.last,waiting=!OWNER&&l&&!l.answered&&Date.now()-l.at<15*60e3;if(++beat%(waiting?1:6)===0)refresh()},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('pageshow',refresh);
+}</script></body></html>
