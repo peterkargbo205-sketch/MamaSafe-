@@ -11,7 +11,7 @@ test('friend bell reaches the phone, encrypted and signed, and Amen comes back',
   const r = await call('p', 'ring', 'POST');
   assert.equal(r.status, 200);
   assert.equal(got.length, 1);
-  assert.deepEqual(got[0].text, { title: 'Time to pray' });
+  assert.deepEqual(got[0].text, { title: 'Time to pray', body: 'A reminder from your friend' });
   assert.equal(got[0].signed, true);
   assert.equal(got[0].claims.aud, 'https://web.push.apple.com');
   assert.equal(got[0].claims.sub, 'https://bell.test');

@@ -4,6 +4,7 @@ import { njTime, rangFor } from './time.js';
 
 const TITLE = 'Time to pray';
 const WAITING_MS = 12 * 3600e3; // a bell can still be answered this long after it rang
+const FROM_FRIEND = 'A reminder from your friend';
 const PRAYED = 'Peter prayed';
 const MAX_PHONES = 3; // for Peter, and the same again for friends
 
@@ -61,7 +62,7 @@ export class Bell extends DurableObject {
     // Saved before sending, so a second press during the send is already limited.
     const id = crypto.randomUUID();
     this.sql.exec('INSERT INTO rings (id, kind, at) VALUES (?, ?, ?)', id, kind, now);
-    const sent = await this.notify('owner', TITLE);
+    const sent = await this.notify('owner', TITLE, kind === 'friend' ? FROM_FRIEND : undefined);
     if (!sent) {
       // Nothing reached a phone: say so, and do not use up the friend's turn.
       const hadPhone = this.countPhones('owner') > 0;
@@ -81,11 +82,11 @@ export class Bell extends DurableObject {
     return `reached ${await this.notify('owner', TITLE)} phone(s)`;
   }
 
-  async notify(role, title) {
+  async notify(role, title, body) {
     const contact = this.one("SELECT v FROM notes WHERE k = 'origin'")?.v;
     const phones = this.sql.exec('SELECT endpoint, p256dh, auth FROM phones WHERE role = ?', role).toArray();
     const results = await Promise.all(phones.map(async (p) => {
-      const r = await sendPush(p, { title }, contact, this.env);
+      const r = await sendPush(p, { title, body }, contact, this.env);
       if (r === 'gone') this.sql.exec('DELETE FROM phones WHERE endpoint = ?', p.endpoint);
       return r;
     }));

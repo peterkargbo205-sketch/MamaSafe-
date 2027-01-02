@@ -106,7 +106,7 @@ const say=t=>$('said').textContent=t;
 
 function ring(p){
  if(pending?.id===p.id)return;pending=p;clearInterval(timer);
- $('who').textContent=p.kind==='clock'?T.find(t=>t[0]===p.hour)[2]:p.kind==='test'?'This is your own test. It works.':'Somebody is calling you to pray.';
+ $('who').textContent=p.kind==='clock'?T.find(t=>t[0]===p.hour)[2]:p.kind==='test'?'This is your own test. It works.':'A reminder from your friend.';
  document.querySelector('main').inert=true;$('ring').hidden=false;$('amen').focus();
  if(Date.now()-p.at>120000)return;
  let n=0;ding();try{navigator.vibrate?.([400,200,400])}catch{}timer=setInterval(()=>{if(++n>45)return clearInterval(timer);ding();try{navigator.vibrate?.(400)}catch{}},1500)}

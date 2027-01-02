@@ -2,10 +2,10 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
-  let title = 'Time to pray';
-  try { title = e.data.json().title || title; } catch {}
+  let title = 'Time to pray', body;
+  try { const d = e.data.json(); title = d.title || title; body = d.body; } catch {}
   e.waitUntil((async () => {
-    const shown = self.registration.showNotification(title, { icon: '/icon-192.png', tag: 'bell-' + Date.now() });
+    const shown = self.registration.showNotification(title, { body, icon: '/icon-192.png', tag: 'bell-' + Date.now() });
     for (const c of await self.clients.matchAll({ type: 'window' })) c.postMessage('ring');
     await shown;
   })());
