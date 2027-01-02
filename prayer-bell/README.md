@@ -4,7 +4,7 @@ A prayer bell for a 30-day fast, January 1 to 30, 2027. It runs on Cloudflare Wo
 It is separate from the MamaSafe app in the rest of this repository.
 
 - Friends open a private link and press the bell. Peter's phone shows "Time to pray".
-- The same notification is sent at 6 AM, 12 PM and 3 PM New Jersey time.
+- If no friend rings within 10 minutes of 6 AM, 12 PM or 3 PM New Jersey time, the same notification is sent automatically.
 - "Amen, I prayed" shows on the friend's page, and sends "Peter prayed" to friends who turned on notifications.
 - Peter's own link is the only one that can check off days.
 

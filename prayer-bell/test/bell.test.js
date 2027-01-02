@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { start, OWNER } from './harness.js';
-import { prayerAt } from '../src/time.js';
+import { prayerAt, rangFor } from '../src/time.js';
 
 async function run(opts, fn) { const h = await start(opts); try { await fn(h); } finally { await h.mf.dispose(); } }
 
@@ -80,8 +80,8 @@ test('Amen tells the friend, once, and friends cannot touch Peter\'s phone', () 
   assert.equal(got.length, 2);
   assert.deepEqual(got[1].text, { title: 'Peter prayed' });
   assert.equal(got[1].claims.aud, 'https://fcm.googleapis.com');
-  await cron('2027-01-02T11:00:00Z');
-  await call('me', 'amen', 'POST', { id: 'clock-2-6' }); await wait();
+  await cron('2027-01-30T20:10:00Z');
+  await call('me', 'amen', 'POST', { id: 'clock-30-15' }); await wait();
   assert.deepEqual(got.slice(2).map((g) => g.text.title), ['Time to pray', 'Peter prayed']);
   const t = await call('me', 'ring', 'POST');
   await call('me', 'amen', 'POST', { id: t.body.id }); await wait();
@@ -98,13 +98,32 @@ test('a test bell is invisible to friends', () => run({}, async ({ call, phone }
 
 test('automatic bell rings once per prayer time', () => run({}, async ({ call, phone, got, cron }) => {
   await call('me', 'phone', 'PUT', phone);
-  await cron('2027-01-01T11:00:00Z'); await cron('2027-01-01T11:00:00Z');
+  await cron('2027-01-01T11:10:00Z'); await cron('2027-01-01T11:10:00Z');
   assert.equal(got.length, 1);
   assert.deepEqual(got[0].text, { title: 'Time to pray' });
-  await cron('2027-01-31T11:00:00Z'); await cron('2028-01-01T11:00:00Z');
+  await cron('2027-01-31T11:10:00Z'); await cron('2028-01-01T11:10:00Z');
   assert.equal(got.length, 1);
-  await cron('2027-01-30T20:00:00Z');
+  await cron('2027-01-30T20:10:00Z');
   assert.equal(got.length, 2);
+}));
+
+test('the automatic bell stays quiet when a friend already rang', () => run({}, async ({ call, phone, got, cron }) => {
+  await call('me', 'phone', 'PUT', phone);
+  await call('p', 'ring', 'POST');
+  assert.equal(got.length, 1);
+  await cron('2027-01-01T11:10:00Z'); // the friend's bell above is later than this prayer's start
+  assert.equal(got.length, 1);
+  const six = Date.UTC(2027, 0, 5, 11), min = 60e3;
+  assert.equal(rangFor(six + 4 * min, six), true);
+  assert.equal(rangFor(six - 5 * min, six), true);
+  assert.equal(rangFor(six - 30 * min, six), false);
+}));
+
+test('a friend bell that never reached the phone does not silence the automatic bell', () => run({}, async ({ call, phone, got, ctl, cron }) => {
+  await call('me', 'phone', 'PUT', phone);
+  ctl.status = 403; await call('p', 'ring', 'POST'); ctl.status = 201;
+  await cron('2027-01-01T11:10:00Z');
+  assert.equal(got.length, 1);
 }));
 
 test('exactly 90 automatic bells, at 6, 12 and 3 New Jersey time', () => {

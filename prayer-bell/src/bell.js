@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { sendPush } from './push.js';
-import { njTime } from './time.js';
+import { njTime, rangFor } from './time.js';
 
 const TITLE = 'Time to pray';
 const WAITING_MS = 12 * 3600e3; // a bell can still be answered this long after it rang
@@ -71,10 +71,12 @@ export class Bell extends DurableObject {
     return { ok: true, id, at: now };
   }
 
-  // The automatic bell. The id makes a repeated trigger harmless.
-  async scheduled({ day, hour }, at) {
+  // The automatic bell, only if no friend rang for this prayer. The id makes a repeated trigger harmless.
+  async scheduled({ day, hour }, start) {
+    const last = this.one("SELECT at FROM rings WHERE kind = 'friend' ORDER BY seq DESC LIMIT 1");
+    if (last && rangFor(last.at, start)) return 'a friend already rang';
     const added = this.sql.exec(
-      "INSERT OR IGNORE INTO rings (id, kind, hour, at) VALUES (?, 'clock', ?, ?) RETURNING seq", `clock-${day}-${hour}`, hour, at).toArray();
+      "INSERT OR IGNORE INTO rings (id, kind, hour, at) VALUES (?, 'clock', ?, ?) RETURNING seq", `clock-${day}-${hour}`, hour, Date.now()).toArray();
     if (!added.length) return 'already rang';
     return `reached ${await this.notify('owner', TITLE)} phone(s)`;
   }

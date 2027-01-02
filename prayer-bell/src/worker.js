@@ -1,6 +1,6 @@
 import page from './page.html';
 import { unb64 } from './push.js';
-import { prayerAt } from './time.js';
+import { prayerAt, WAIT_MS } from './time.js';
 import sw from './sw.txt';
 export { Bell } from './bell.js';
 
@@ -103,9 +103,10 @@ async function handle(request, env) {
 export default {
   fetch: handle,
   async scheduled(controller, env) {
-    const prayer = prayerAt(controller.scheduledTime);
+    const start = controller.scheduledTime - WAIT_MS;
+    const prayer = prayerAt(start);
     if (!prayer) return;
-    const result = await env.BELL.get(env.BELL.idFromName('bell')).scheduled(prayer, controller.scheduledTime);
+    const result = await env.BELL.get(env.BELL.idFromName('bell')).scheduled(prayer, start);
     console.log(`day ${prayer.day}, ${prayer.hour}:00: ${result}`);
   },
 };

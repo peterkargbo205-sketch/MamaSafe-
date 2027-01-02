@@ -10,6 +10,11 @@ export function njTime(ms) {
   return o;
 }
 
+// Friends ring first. The automatic bell waits this long after the prayer time.
+export const WAIT_MS = 10 * 60e3;
+// A friend who rings a little early has rung for this prayer too.
+export const rangFor = (ringAt, prayerStart) => ringAt >= prayerStart - WAIT_MS;
+
 // The prayer that starts at this moment, or null outside January 1 to 30, 2027.
 export function prayerAt(ms) {
   const t = njTime(ms);
